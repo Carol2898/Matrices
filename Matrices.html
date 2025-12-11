@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Simulador de Matrices</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 { margin-bottom: 20px; }
+    .matriz { display: inline-block; margin: 10px; }
+    table { border-collapse: collapse; margin: auto; }
+    td { border: 1px solid #fff; padding: 5px; }
+    input {
+      width: 50px; text-align: center;
+      border: none; padding: 5px; border-radius: 5px;
+    }
+    .botones, .config { margin: 20px; }
+    button {
+      background: #fff; color: #2575fc;
+      border: none; padding: 10px 20px; margin: 5px;
+      border-radius: 8px; font-size: 16px; cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { background: #2575fc; color: #fff; }
+    #resultado { margin-top: 20px; font-size: 18px; }
+    #resultado table td { background: rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body>
+  <h1>🧮 Simulador de Operaciones con Matrices</h1>
+
+  <div class="config">
+    <label>Filas: <input type="number" id="filas" value="2" min="1"></label>
+    <label>Columnas: <input type="number" id="columnas" value="2" min="1"></label>
+    <button onclick="crearMatrices()">Crear matrices</button>
+    <button onclick="limpiarTodo()">🧹 Limpiar</button>
+  </div>
+
+  <div class="matriz">
+    <h2>Matriz A</h2>
+    <table id="matrizA"></table>
+  </div>
+
+  <div class="matriz">
+    <h2>Matriz B</h2>
+    <table id="matrizB"></table>
+  </div>
+
+  <div class="botones">
+    <button onclick="operar('sumar')">➕ Sumar</button>
+    <button onclick="operar('restar')">➖ Restar</button>
+    <button onclick="operar('multiplicar')">✖️ Multiplicar</button>
+  </div>
+
+  <div id="resultado"></div>
+
+  <script>
+    function crearTabla(id, filas, columnas) {
+      const tabla = document.getElementById(id);
+      tabla.innerHTML = "";
+      for (let i = 0; i < filas; i++) {
+        const fila = document.createElement("tr");
+        for (let j = 0; j < columnas; j++) {
+          const celda = document.createElement("td");
+          const input = document.createElement("input");
+          input.type = "number";
+          input.value = 0;
+          celda.appendChild(input);
+          fila.appendChild(celda);
+        }
+        tabla.appendChild(fila);
+      }
+    }
+
+    function crearMatrices() {
+      const filas = parseInt(document.getElementById("filas").value);
+      const columnas = parseInt(document.getElementById("columnas").value);
+      crearTabla("matrizA", filas, columnas);
+      crearTabla("matrizB", filas, columnas);
+      document.getElementById("resultado").innerHTML = "";
+    }
+
+    function obtenerMatriz(id) {
+      const tabla = document.getElementById(id);
+      const filas = tabla.rows.length;
+      const columnas = tabla.rows[0].cells.length;
+      const matriz = [];
+      for (let i = 0; i < filas; i++) {
+        const fila = [];
+        for (let j = 0; j < columnas; j++) {
+          fila.push(parseFloat(tabla.rows[i].cells[j].children[0].value));
+        }
+        matriz.push(fila);
+      }
+      return matriz;
+    }
+
+    function mostrarResultado(matriz) {
+      const div = document.getElementById("resultado");
+      div.innerHTML = "<h2>Resultado</h2>";
+      const tabla = document.createElement("table");
+      matriz.forEach(fila => {
+        const tr = document.createElement("tr");
+        fila.forEach(valor => {
+          const td = document.createElement("td");
+          td.textContent = valor;
+          tr.appendChild(td);
+        });
+        tabla.appendChild(tr);
+      });
+      div.appendChild(tabla);
+    }
+
+    function operar(opcion) {
+      const A = obtenerMatriz("matrizA");
+      const B = obtenerMatriz("matrizB");
+      let resultado = [];
+
+      try {
+        if (opcion === "sumar" || opcion === "restar") {
+          if (A.length !== B.length || A[0].length !== B[0].length) {
+            alert("Las matrices deben tener el mismo tamaño");
+            return;
+          }
+          for (let i = 0; i < A.length; i++) {
+            resultado[i] = [];
+            for (let j = 0; j < A[0].length; j++) {
+              resultado[i][j] = opcion === "sumar" ? A[i][j] + B[i][j] : A[i][j] - B[i][j];
+            }
+          }
+        } else if (opcion === "multiplicar") {
+          if (A[0].length !== B.length) {
+            alert("Número de columnas de A debe ser igual al número de filas de B");
+            return;
+          }
+          for (let i = 0; i < A.length; i++) {
+            resultado[i] = [];
+            for (let j = 0; j < B[0].length; j++) {
+              let suma = 0;
+              for (let k = 0; k < A[0].length; k++) {
+                suma += A[i][k] * B[k][j];
+              }
+              resultado[i][j] = suma;
+            }
+          }
+        }
+        mostrarResultado(resultado);
+      } catch (e) {
+        alert("Error en la operación: " + e.message);
+      }
+    }
+
+    function limpiarTodo() {
+      // Reinicia matrices y resultado
+      const filas = parseInt(document.getElementById("filas").value);
+      const columnas = parseInt(document.getElementById("columnas").value);
+      crearTabla("matrizA", filas, columnas);
+      crearTabla("matrizB", filas, columnas);
+      document.getElementById("resultado").innerHTML = "";
+    }
+
+    // Inicializar con matrices 2x2
+    crearMatrices();
+  </script>
+</body>
+</html>
